@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ডায়মন্ড টপ-আপ অর্ডার</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      text-align: center;
+      color: #38bdf8;
+    }
+    .sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      text-align: center;
+      color: #94a3b8;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      margin: 14px 0 6px;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 15px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: #38bdf8;
+    }
+    .note {
+      font-size: 12px;
+      color: #fbbf24;
+      margin-top: 6px;
+    }
+    .summary {
+      margin-top: 16px;
+      padding: 12px;
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px dashed #334155;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-wa { background: #22c55e; color: #052e16; }
+    .btn-copy { background: #38bdf8; color: #082f49; }
+    .msg {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 13px;
+      color: #4ade80;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>ডায়মন্ড টপ-আপ</h1>
+    <p class="sub">শুধু আপনার প্লেয়ার UID দিয়ে অর্ডার পাঠান</p>
+
+    <label for="uid">প্লেয়ার UID</label>
+    <input type="text" id="uid" placeholder="যেমন: 123456789" inputmode="numeric" />
+    <div class="note">নিরাপত্তার জন্য কখনোই পাসওয়ার্ড দিবেন না।</div>
+
+    <label for="pack">ডায়মন্ড প্যাক সিলেক্ট করুন</label>
+    <select id="pack">
+      <option value="25 Diamond - ৳25">25 Diamond — ৳25</option>
+      <option value="50 Diamond - ৳45">50 Diamond — ৳45</option>
+      <option value="115 Diamond - ৳85">115 Diamond — ৳85</option>
+      <option value="240 Diamond - ৳170">240 Diamond — ৳170</option>
+      <option value="610 Diamond - ৳420">610 Diamond — ৳420</option>
+      <option value="Weekly Membership - ৳170">Weekly Membership — ৳170</option>
+      <option value="Monthly Membership - ৳820">Monthly Membership — ৳820</option>
+    </select>
+
+    <label for="pay">পেমেন্ট মাধ্যম</label>
+    <select id="pay">
+      <option value="bKash">bKash</option>
+      <option value="Nagad">Nagad</option>
+      <option value="Rocket">Rocket</option>
+    </select>
+
+    <div class="summary" id="summary">
+      অর্ডার ডিটেইলস এখানে দেখাবে।
+    </div>
+
+    <button class="btn btn-wa" onclick="sendWhatsApp()">WhatsApp-এ অর্ডার করুন</button>
+    <button class="btn btn-copy" onclick="copyOrder()">অর্ডার মেসেজ কপি করুন</button>
+    <div class="msg" id="status"></div>
+  </div>
+
+  <script>
+    // এখানে আপনার WhatsApp নম্বর দিন (কান্ট্রি কোডসহ, + ছাড়া। যেমন: 88017XXXXXXXX)
+    const WHATSAPP_NUMBER = "8801700000000";
+
+    const uidInput = document.getElementById("uid");
+    const packSelect = document.getElementById("pack");
+    const paySelect = document.getElementById("pay");
+    const summaryBox = document.getElementById("summary");
+    const statusBox = document.getElementById("status");
+
+    function getOrderText() {
+      const uid = uidInput.value.trim();
+      const pack = packSelect.value;
+      const pay = paySelect.value;
+      return `নতুন ডায়মন্ড অর্ডার:\nUID: ${uid || "(বসানো হয়নি)"}\nপ্যাক: ${pack}\nপেমেন্ট: ${pay}`;
+    }
+
+    function updateSummary() {
+      summaryBox.innerText = getOrderText();
+    }
+
+    function copyOrder() {
+      const uid = uidInput.value.trim();
+      if (!uid) {
+        statusBox.style.color = "#f87171";
+        statusBox.innerText = "আগে আপনার সঠিক UID দিন।";
+        return;
+      }
+      navigator.clipboard.writeText(getOrderText()).then(() => {
+        statusBox.style.color = "#4ade80";
+        statusBox.innerText = "অর্ডার মেসেজ কপি হয়েছে!";
+      });
+    }
+
+    function sendWhatsApp() {
+      const uid = uidInput.value.trim();
+      if (!uid) {
+        statusBox.style.color = "#f87171";
+        statusBox.innerText = "আগে আপনার সঠিক UID দিন।";
+        return;
+      }
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(getOrderText())}`;
+      window.open(url, "_blank");
+    }
+
+    uidInput.addEventListener("input", updateSummary);
+    packSelect.addEventListener("change", updateSummary);
+    paySelect.addEventListener("change", updateSummary);
+    updateSummary();
+  </script>
+</body>
+</html>
